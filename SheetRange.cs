@@ -1,11 +1,15 @@
-﻿using Excel = Microsoft.Office.Interop.Excel;
+﻿using System.Diagnostics.CodeAnalysis;
+using Excel = Microsoft.Office.Interop.Excel;
 
 namespace JExcelExtension;
 
 //A custom struct to organize excel range and sheets to shorten code and simple
 public struct SheetRange
 {
-    public SheetRange() {}
+    public Excel.Range range;
+    public Excel.Worksheet sheet;
+
+    public SheetRange() { }
     public SheetRange(ref Excel.Worksheet sheetRef)
     {
         sheet = sheetRef;
@@ -17,13 +21,11 @@ public struct SheetRange
     {
         if (sheet != null)
         {
-            //System.Runtime.InteropServices.Marshal.ReleaseComObject(sheet);
-            sheet = null;
+            sheet = null!;
         }
         if(range != null)
         {
-            //System.Runtime.InteropServices.Marshal.ReleaseComObject(range);
-            range = null;
+            range = null!;
         }
     }
 
@@ -33,8 +35,10 @@ public struct SheetRange
         range = sheet.get_Range("a1");
     }
 
-    public Excel.Range range;
-    public Excel.Worksheet sheet;
+    public void switchSheet(ref Excel.Worksheet sheetRef)
+    {
+        sheet = sheetRef;
+    }
 
     public void setRange(Excel.Range _range)
     {

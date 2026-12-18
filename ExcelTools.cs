@@ -3,12 +3,14 @@
 //This class contains a functions that does not require excel but is good for converting and translating data for excel use
 public class ExcelTools
 {
+    //DEPRICATED
     //Easy to use array of the english alphabet that is used for columns in excel. Starts at 0. Ends at 24.
     private readonly string[] letterMap =
     {
         "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
     };
 
+    //DEPRICATED
     //Function for getting the first or two letters of a column based on int up to a max of 701. Cannot get coloumns past "ZZ"
     public string getExcelColumnLetters(int column)
     {
@@ -46,10 +48,33 @@ public class ExcelTools
         return letterMap[column];
     }
 
+    //Function for getting the 1-3 letters of a column. Was working on a solution that worked through divisions
+    //and got far with it but edge cases would always show up when going from ZZ to AAA or AZZ to BAA
+    //so this answer worked flawlessly and faster than the previous system except it was always one too high : https://stackoverflow.com/a/182924
+    public string getExcelColumnLetters2(int column)
+    {
+        if (column >= 16384)
+            return "";
+
+        string columnName = "";
+
+        column = column + 1;
+
+        while (column > 0)
+        {
+            int modulo = (column - 1) % 26;
+            columnName = Convert.ToChar('A' + modulo) + columnName;
+            column = (column - modulo) / 26;
+        }
+
+        return columnName;
+    }
+
+
     //Function for turning a set of numbers into excel readable coordinates
     public string getExcelCoord(int x, int y)
     {
-        return getExcelColumnLetters(x) + y.ToString();
+        return getExcelColumnLetters2(x) + y.ToString();
     }
 
     //Function for turning array into one string with seperator
@@ -102,7 +127,7 @@ public class ExcelTools
                 result[i] = firstArray[i];
                 continue;
             }
-            if (secondArray[i] != null)
+            if (secondArray![i] != null)
             {
                 result[i] = secondArray[i];
                 continue;
