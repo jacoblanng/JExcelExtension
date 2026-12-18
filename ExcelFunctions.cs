@@ -1,23 +1,19 @@
-﻿using Excel = Microsoft.Office.Interop.Excel;
+﻿using Microsoft.Office.Interop.Excel;
+using System;
+using System.Numerics;
+using System.Text;
+using Excel = Microsoft.Office.Interop.Excel;
 
 namespace JExcelExtension;
 
-//ADDED
-//"mergeArraysParallel" function. Merges two arrays in parallel
-//"mergeArraysParallel" variant. Merges a single dimensional array onto a two demensional array in parallel
+//VERSION 1.022
 
-//FIXES
-//Fixed converting null to type causing error
-//
-//CHANGES
-//More null to type error prevention
+//TODO
+//Merge application into ExcelFunctions to make setup easier and faster
 
 //Functions for inputting and extracting data in an excel sheet
 public class ExcelFunctions
 {
-    //Resources for use in and out of class
-    public SheetRange sheetRange;
-
     public ExcelFunctions() {}
     public ExcelFunctions(ref Excel.Worksheet sheetRef)
     {
@@ -32,6 +28,12 @@ public class ExcelFunctions
         sheetRange.Free();
     }
 
+
+    //WARNING
+    //YOU NEED TO KEEP TRACK OF WHAT SHEET IS CURRENTLY SET
+    //
+    public void switchSheet(ref Worksheet sheetRef) => sheetRange.switchSheet(ref sheetRef);
+
     //
     //REPEATED FUNCTIONS
     //
@@ -41,6 +43,7 @@ public class ExcelFunctions
         int i = 0;
         foreach (Excel.Range c in sheetRange.range)
         {
+            if(ignoreEmptyCells)
             if (c.Value2 == null)
                 continue;
 
@@ -58,6 +61,7 @@ public class ExcelFunctions
     {
         foreach (Excel.Range c in sheetRange.range)
         {
+            if (ignoreEmptyCells)
             if (c.Value2 == null)
                 continue;
 
@@ -69,8 +73,8 @@ public class ExcelFunctions
     }
 
     //END OF REPEATED FUNCTIONS
-    //THESE FUNCTIONS HERE AFTER WILL LATER BECOME RECOMMENDED AND STABLE FUNCTIONS
-    //NEW AND UNSTABLE FUNCTIONS HERE AFTER
+    //THESE FUNCTIONS ARE RECOMMENDED AND STABLE FUNCTIONS
+    //FUNCTIONS HERE AFTER
 
     //Gets a cell value and converts it to the specified type
     //Range version
@@ -79,14 +83,14 @@ public class ExcelFunctions
         sheetRange.setRange(_range);
 
         if (sheetRange.Value2 == null)
-            return default;
+            return default!;
 
         try
         {
             return Convert.ChangeType(sheetRange.Value2, typeof(T));
         } catch 
         {
-            return default;
+            return default!;
         }
     }
     //SheetRange version
@@ -95,7 +99,7 @@ public class ExcelFunctions
         sheetRange.setRange(_sheetRange);
 
         if (sheetRange.Value2 == null)
-            return default;
+            return default!;
 
         try
         {
@@ -103,7 +107,7 @@ public class ExcelFunctions
         }
         catch
         {
-            return default;
+            return default!;
         }
     }
     //Number version
@@ -112,7 +116,7 @@ public class ExcelFunctions
         sheetRange.setRange(x, y);
 
         if (sheetRange.Value2 == null)
-            return default;
+            return default!;
 
         try
         {
@@ -120,7 +124,7 @@ public class ExcelFunctions
         }
         catch
         {
-            return default;
+            return default!;
         }
     }
 
@@ -414,7 +418,180 @@ public class ExcelFunctions
         sheetRange.Value2 = types;
     }
 
-    //END OF NEW AND UNSTABLE FUNCTIONS
+    //Sets a cells values to specied value
+    //Number version
+    public void setCellValue(dynamic value, int x, int y)
+    {
+        setRange(x, y);
+
+        Value2 = value;
+    }
+
+    //Range version
+    public void setCellValue(dynamic value, Excel.Range _range)
+    {
+        setRange(_range.Column - 1, _range.Row);
+
+        Value2 = value;
+    }
+
+    //SheetRange version
+    public void setCellValue(dynamic value, SheetRange _sheetRange)
+    {
+        setRange(_sheetRange.Column - 1, _sheetRange.Row);
+
+        Value2 = value;
+    }
+
+    //Sets a ranges values to specied value
+    //Number version
+    public void setRangeValues(dynamic value, int x1, int y1, int x2, int y2)
+    {
+        setRange(x1, y1, x2, y2);
+
+        Value2 = value;
+    }
+
+    //Range version
+    public void setRangeValues(dynamic value, Excel.Range _range)
+    {
+        setRange(_range.Column - 1, _range.Row, _range.Column - 1 + _range.Columns.Count, _range.Row + _range.Rows.Count);
+
+        Value2 = value;
+    }
+
+    //SheetRange version
+    public void setRangeValues(dynamic value, SheetRange _sheetRange)
+    {
+        setRange(_sheetRange.Column - 1, _sheetRange.Row, _sheetRange.Column - 1 + sheetRange.range.Columns.Count, sheetRange.Row + sheetRange.range.Rows.Count);
+
+        Value2 = value;
+    }
+
+    //Copies the Value2 of another Value2
+    //ExcelFunctions version
+    public void copyValue2(ref ExcelFunctions _func)
+    {
+        Value2 = _func.Value2;
+    }
+
+    //Range version
+    public void copyValue2(ref Excel.Range _range)
+    {
+        Value2 = _range.Value2;
+    }
+
+    //SheetRange version
+    public void copyValue2(ref SheetRange _sheetRange)
+    {
+        Value2 = _sheetRange.Value2;
+    }
+
+    //Copies the Value2 of another Value2 to a specific Range
+    //Number and ExcelFunctions version
+    public void copyValue2To(ref ExcelFunctions value, int x, int y)
+    {
+        setRange(x, y);
+
+        Value2 = value.Value2;
+    }
+
+    //Number and ExcelFunctions version 2
+    public void copyValue2To(ref ExcelFunctions value, int x1, int y1, int x2, int y2)
+    {
+        setRange(x1, y1, x2, y2);
+
+        Value2 = value.Value2;
+    }
+
+    //Number and Range version
+    public void copyValue2To(ref Excel.Range value, int x, int y)
+    {
+        setRange(x, y);
+
+        Value2 = value.Value2;
+    }
+
+    //Number and Range version 2
+    public void copyValue2To(ref Excel.Range value, int x1, int y1, int x2, int y2)
+    {
+        setRange(x1, y1, x2, y2);
+
+        Value2 = value.Value2;
+    }
+
+    //Range and ExcelFunctions version
+    public void copyValue2To(ref ExcelFunctions value, Excel.Range _range)
+    {
+        setRange(_range);
+
+        Value2 = value.Value2;
+    }
+
+    //Range and Range version
+    public void copyValue2To(ref Excel.Range value, Excel.Range _range)
+    {
+        setRange(_range);
+
+        Value2 = value.Value2;
+    }
+
+    //SheetRange and ExcelFunctions version
+    public void copyValue2To(ref ExcelFunctions value, SheetRange sheetRange)
+    {
+        setRange(sheetRange);
+
+        Value2 = value.Value2;
+    }
+
+    //SheetRange and Range version
+    public void copyValue2To(ref Excel.Range value, SheetRange sheetRange)
+    {
+        setRange(sheetRange);
+
+        Value2 = value.Value2;
+    }
+
+    //Sets a Excel Formula in specified range
+    //Preset range version
+    public void setFormula(string formula)
+    {
+        range.Formula = formula;
+    }
+
+    //Number version
+    public void setFormula(string formula, int x, int y)
+    {
+        setRange(x, y);
+
+        range.Formula = formula;
+    }
+
+    //Number version 2
+    public void setFormula(string formula, int x1, int y1, int x2, int y2)
+    {
+        setRange(x1, y1, x2, y2);
+
+        range.Formula = formula;
+    }
+
+    //Range version
+    public void setFormula(string formula, Excel.Range _range)
+    {
+        setRange(_range);
+
+        range.Formula = formula;
+    }
+
+    //SheetRange version
+    public void setFormula(string formula, SheetRange sheetRange)
+    {
+        setRange(sheetRange);
+
+        range.Formula = formula;
+    }
+
+    //END OF FUNCTIONS
     //EVERYTHING HERE AFTER IS MISCELLANEOUS FUNCTIONS WHICH WILL RECIEVE UPDATES OR ADDITIONS WHEN NEEDED
     //FUNCTIONS HERE AFTER ARE MISCELLANEOUS FUNCTIONS
 
@@ -492,6 +669,180 @@ public class ExcelFunctions
         }
 
         return true;
+    }
+
+    public bool possibleCellType(Excel.Range _range, Type type)
+    {
+        sheetRange.setRange(_range);
+
+        if (sheetRange.Value2 == null)
+            return false;
+
+        try
+        {
+            object getType = Convert.ChangeType(sheetRange.Value2, type);
+            if (getType.GetType() == type)
+                return true;
+            else
+                return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public bool possibleCellType(Excel.Range _range, Type type, char seperator)
+    {
+        sheetRange.setRange(_range);
+
+        if (sheetRange.Value2 == null)
+            return false;
+
+        try
+        {
+            if (!sheetRange.Value2.ToString().Contains(seperator))
+            {
+                object getType = Convert.ChangeType(sheetRange.Value2, type);
+                if (getType.GetType() == type)
+                    return true;
+                else
+                    return false;
+            }
+            else
+            {
+                string[] getStrings = sheetRange.Value2.ToString().Split(seperator);
+
+                for (int i = 0; i < getStrings.Length; i++)
+                {
+                    object getType = Convert.ChangeType(getStrings[i], type);
+                    if (getType.GetType() != type)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public bool possibleCellType(SheetRange _sheetRange, Type type)
+    {
+        sheetRange.setRange(_sheetRange);
+
+        if (sheetRange.Value2 == null)
+            return false;
+
+        try
+        {
+            object getType = Convert.ChangeType(sheetRange.Value2, type);
+            if (getType.GetType() == type)
+                return true;
+            else
+                return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public bool possibleCellType(SheetRange _sheetRange, Type type, char seperator)
+    {
+        sheetRange.setRange(_sheetRange);
+
+        if (sheetRange.Value2 == null)
+            return false;
+
+        try
+        {
+            if (!sheetRange.Value2.ToString().Contains(seperator))
+            {
+                object getType = Convert.ChangeType(sheetRange.Value2, type);
+                if (getType.GetType() == type)
+                    return true;
+                else
+                    return false;
+            }
+            else
+            {
+                string[] getStrings = sheetRange.Value2.ToString().Split(seperator);
+
+                for (int i = 0; i < getStrings.Length; i++)
+                {
+                    object getType = Convert.ChangeType(getStrings[i], type);
+                    if (getType.GetType() != type)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public bool possibleCellType(int x, int y, Type type)
+    {
+        sheetRange.setRange(x, y);
+
+        if (sheetRange.Value2 == null)
+            return false;
+
+        try
+        {
+            object getType = Convert.ChangeType(sheetRange.Value2, type);
+            if (getType.GetType() == type)
+                return true;
+            else
+                return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public bool possibleCellType(int x, int y, Type type, char seperator)
+    {
+        sheetRange.setRange(x, y);
+
+        if (sheetRange.Value2 == null)
+            return false;
+
+        try
+        {
+            if (!sheetRange.Value2.ToString().Contains(seperator))
+            {
+                object getType = Convert.ChangeType(sheetRange.Value2, type);
+                if (getType.GetType() == type)
+                    return true;
+                else
+                    return false;
+            }
+            else
+            {
+                string[] getStrings = sheetRange.Value2.ToString().Split(seperator);
+
+                for (int i = 0; i < getStrings.Length; i++ )
+                {
+                    object getType = Convert.ChangeType(getStrings[i], type);
+                    if (getType.GetType() != type)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     //Colors the specified cell. If range will always take first column and row. Uses Excel color index
@@ -602,4 +953,42 @@ public class ExcelFunctions
 
         sheetRange.Value2 = "";
     }
+
+    //END OF MISCELLANEOUS FUNCTIONS
+    //EVERYTHING HERE AFTER IS REFERENCES AND PUBLIC VALUES
+    //REFERENCES AND PUBLIC VALUES
+
+    //Values NEEDED for ExcelFunctions to work
+    public SheetRange sheetRange;
+
+    public bool ignoreEmptyCells = false;
+
+    //References to sheetRange
+
+    //Sheet references
+    public void import(ref Worksheet sheetRef) => sheetRange.import(ref sheetRef);
+
+    //Set range references
+    public void setRange(int x, int y) => sheetRange.setRange(x, y);
+
+    public void setRange(int x1, int y1, int x2, int y2) => sheetRange.setRange(x1, y1, x2, y2);
+
+    public void setRange(SheetRange _sheetRange) => sheetRange.setRange(_sheetRange);
+
+    public void setRange(Excel.Range _range) => sheetRange.setRange(_range);
+
+    //Values
+    public int Count => sheetRange.Count;
+    public int Column => sheetRange.Column;
+    public int Row => sheetRange.Row;
+    public int UsedRowCount => sheetRange.UsedRowCount;
+    public int UsedColumnCount => sheetRange.UsedColumnCount;
+    public dynamic Value2
+    {
+        get => sheetRange.Value2;
+        set => sheetRange.Value2 = value;
+    }
+
+    public Excel.Range range => sheetRange.range;
+    public Worksheet sheet => sheetRange.sheet;
 }
